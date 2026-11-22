@@ -6,7 +6,7 @@ Writes two files in a single streaming pass:
   * analysis-ready heart-disease subset (26 columns, numeric CDC codes)
 
 Run with an isolated interpreter, e.g.:
-  /home/mayo/anaconda3/bin/python -I scripts/convert_brfss_2025.py \
+  python -I scripts/convert_brfss_2025.py \
       --xpt data/raw/llcp2025_xpt/extracted/LLCP2025.XPT \
       --full-out data/processed/brfss_2025_llcp_full.csv \
       --subset-out data/processed/brfss_2025_heart_subset.csv

@@ -8,6 +8,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/ui-smoke.mjs",
+    "screenshots": "node scripts/ui-screenshots.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -12,7 +12,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RAW="$ROOT/data/raw"
-PY="${PYTHON:-/home/mayo/anaconda3/bin/python}"
+PY="${PYTHON:-python3}"
 
 DATA_DIR="$RAW/llcp2025_xpt"
 CODEBOOK_DIR="$RAW/codebook25"

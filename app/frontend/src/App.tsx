@@ -71,9 +71,7 @@ export default function App() {
         <ShieldAlert size={34} />
         <h1>Could not reach the model API</h1>
         <p>{error}</p>
-        <code>
-          /home/mayo/anaconda3/bin/python app/backend/app.py
-        </code>
+        <code>bash app/run.sh</code>
       </div>
     );
   }

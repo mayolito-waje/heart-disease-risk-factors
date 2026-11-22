@@ -4,7 +4,16 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PY="${PYTHON:-/home/mayo/anaconda3/bin/python}"
+PY="${PYTHON:-python3}"
+
+command -v "$PY" >/dev/null 2>&1 || {
+  echo "ERROR: Python not found. Set PYTHON=/path/to/python or install Python 3.10+." >&2
+  exit 1
+}
+command -v npm >/dev/null 2>&1 || {
+  echo "ERROR: npm not found. Install Node.js 20.19+ and npm." >&2
+  exit 1
+}
 
 if [[ ! -f "$ROOT/model/heart_models.joblib" ]]; then
   echo "== Training the UI models"

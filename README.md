@@ -43,33 +43,49 @@ See [`docs/brfss_2025_heart_subset.md`](docs/brfss_2025_heart_subset.md) for
 the full data dictionary, CDC coding, sentinel-value handling, and a **leakage
 warning** (`CVDINFR4`/`CVDCRHD4` are the inputs used to build `_MICHD`).
 
-## Reproduce
+## Requirements and setup
 
-Requires `curl`, `unzip`, and an interpreter with pandas. On this machine the
-system Python has no pandas, so the Anaconda interpreter is used.
+- Python 3.10+ with `pip`
+- `curl` and `unzip` for the CDC download
+- Node.js 20.19+ and `npm` for the interactive simulator (optional for the data
+  pipeline and notebook)
+
+From the project root:
 
 ```bash
-cd /home/mayo/Documents/projects/heart_disease_factors_computational_science
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+The simulator's backend uses `app/requirements.txt`. Its frontend dependencies
+are installed with `npm install` (or automatically by `app/run.sh`).
+
+## Reproduce
+
+```bash
+cd path/to/heart_disease_factors_computational_science
 
 # 1. Download + verify archives, extract, write data/raw/manifest.json
 bash scripts/download_brfss_2025.sh
 
 # 2. Stream XPT -> full CSV + heart subset CSV (single pass)
-/home/mayo/anaconda3/bin/python -I scripts/convert_brfss_2025.py \
+python -I scripts/convert_brfss_2025.py \
   --xpt data/raw/llcp2025_xpt/extracted/LLCP2025.XPT \
   --full-out data/processed/brfss_2025_llcp_full.csv \
   --subset-out data/processed/brfss_2025_heart_subset.csv
 
 # 3. Verify row/column counts, headers, value domains, weights
-/home/mayo/anaconda3/bin/python -I scripts/verify_brfss_2025.py \
+python -I scripts/verify_brfss_2025.py \
   --full data/processed/brfss_2025_llcp_full.csv \
   --subset data/processed/brfss_2025_heart_subset.csv \
   --manifest data/processed/conversion_manifest.json
 ```
 
-`-I` is used deliberately: downloaded files are untrusted, and this keeps the
-interpreter from importing code from the data directories. Scripts live in
-`scripts/`; each download lives in its own directory under `data/raw/`.
+The `-I` flag is optional but recommended for scripts that read downloaded files:
+it prevents the interpreter from importing modules from the current or script
+directory. Scripts live in `scripts/`; each download lives in its own directory
+under `data/raw/`.
 
 ## Verification performed
 
@@ -105,11 +121,12 @@ All checks passed on 2026-11-22:
 
 ## Modeling notebook
 
-`heart_disease_brfss_2025.ipynb` (Google Colab) documents and runs the empirical
-model and ML benchmark end to end. Every code cell is preceded by a markdown
-cell with its purpose, inputs/outputs, method, formulas, and caveats. Formulas
-use Colab-compatible LaTeX (`$...$` inline, `$$...$$` display); literal currency
-amounts are wrapped in backticks so they are not parsed as math.
+`heart_disease_brfss_2025.ipynb` (Jupyter or Google Colab) documents and runs
+the empirical model and ML benchmark end to end. Every code cell is preceded by
+a markdown cell with its purpose, inputs/outputs, method, formulas, and caveats.
+Formulas use standard Markdown math (`$...$` inline, `$$...$$` display), which
+renders in Jupyter and Colab; literal currency amounts are wrapped in backticks
+so they are not parsed as math.
 
 - **Empirical model:** nested survey-weighted logistic regressions on 222,679
   complete cases, with stratified Taylor-linearization standard errors by
@@ -128,11 +145,12 @@ amounts are wrapped in backticks so they are not parsed as math.
   essentially unchanged from the random split.
 - **Artifacts:** the notebook exports the OR table, AME table, Table 1,
   diagnostics, sensitivity results, ML metrics, and permutation importance to
-  `/content/brfss_2025_*.csv` and `.json` inside the Colab runtime.
-- **Local copy:** `heart_disease_brfss_2025.ipynb` is exported from the live
-  Colab notebook with `scripts/export_colab_notebook.py`. The live tab can be
-  saved with **File → Save a copy in Drive** and named
-  `heart_disease_brfss_2025.ipynb`.
+  `brfss_2025_*.csv` and `.json` in its working directory (the current directory
+  in Jupyter; `/content` in Colab).
+- **Portable copy:** `heart_disease_brfss_2025.ipynb` is a self-contained copy
+  exported with `scripts/export_colab_notebook.py`. Open it in Jupyter or upload
+  it to Colab; in Colab, use **File → Save a copy in Drive** if you want it
+  persisted.
 
 ## Interactive simulator
 
@@ -144,7 +162,7 @@ bash app/run.sh
 # open http://127.0.0.1:5000
 ```
 
-- React 19 + Vite + TypeScript frontend, custom responsive design with Framer
+- React + Vite + TypeScript frontend, custom responsive design with Framer
   Motion animations.
 - Flask API with scikit-learn pipelines; SQLite stores every simulation in
   `app/data/simulations.db`.
@@ -154,6 +172,14 @@ bash app/run.sh
   counterfactual drivers vs a low-risk reference.
 - History and model-card views; full details in
   [`app/README.md`](app/README.md).
+
+## Screenshots
+
+| Simulator | Result and drivers |
+|---|---|
+| ![Heart Risk Explorer simulator](docs/images/ui-home.png) | ![Prediction result and counterfactual drivers](docs/images/ui-result.png) |
+| **History** | **Model card** |
+| ![Simulation history stored in SQLite](docs/images/ui-history.png) | ![Model card with held-out metrics](docs/images/ui-model-card.png) |
 
 ## Project layout
 
@@ -183,7 +209,8 @@ bash app/run.sh
 │   ├── scripts/train_ui_model.py
 │   ├── run.sh
 │   └── README.md
-├── heart_disease_brfss_2025.ipynb   # exported Colab notebook
+├── heart_disease_brfss_2025.ipynb   # exported notebook
+├── requirements.txt                 # data pipeline + notebook + app backend
 └── README.md
 ```
 

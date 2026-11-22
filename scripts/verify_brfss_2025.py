@@ -5,7 +5,7 @@ Checks row/column counts, header order, target coding, and missingness.
 Exits non-zero if any check fails.
 
 Run with an isolated interpreter:
-  /home/mayo/anaconda3/bin/python -I scripts/verify_brfss_2025.py \
+  python -I scripts/verify_brfss_2025.py \
       --full data/processed/brfss_2025_llcp_full.csv \
       --subset data/processed/brfss_2025_heart_subset.csv \
       --manifest data/processed/conversion_manifest.json

@@ -7,8 +7,8 @@ heart_disease_brfss_2025.ipynb, then saves:
   app/model/test_set.csv               held-out complete records for UI sampling
   app/model/metadata.json              metrics, counts, provenance
 
-Run:
-  /home/mayo/anaconda3/bin/python -I app/scripts/train_ui_model.py
+Run from the project root:
+  python -I app/scripts/train_ui_model.py
 """
 
 from __future__ import annotations

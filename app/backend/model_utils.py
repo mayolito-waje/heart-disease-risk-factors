@@ -27,7 +27,7 @@ GENHLTH_NUM = {o["value"]: i + 1
 if not MODEL_PATH.exists():
     raise RuntimeError(
         f"Model not found at {MODEL_PATH}. Run "
-        "`/home/mayo/anaconda3/bin/python -I app/scripts/train_ui_model.py` first."
+        "`python app/scripts/train_ui_model.py` first."
     )
 
 BUNDLE = joblib.load(MODEL_PATH)
