@@ -1,0 +1,199 @@
+# Heart Disease Risk Factors — BRFSS 2025
+
+This project analyzes heart-disease risk factors and builds an ML model to
+identify likely heart disease. This stage acquires the CDC Behavioral Risk
+Factor Surveillance System (BRFSS) **2025** public-use data and converts it from
+the published SAS transport file to CSV.
+
+## Data source
+
+- Dataset: BRFSS 2025 annual data, LLCP (landline + cell phone combined),
+  released August/September 2026.
+- Landing page: <https://www.cdc.gov/brfss/annual_data/annual_2025.html>
+- Data file: <https://www.cdc.gov/brfss/annual_data/2025/files/LLCP2025XPT.zip>
+  (64,642,184 bytes; SHA-256 `d26a8b39…8f98`; full hash in
+  `data/raw/manifest.json`)
+- 356,158 records × 283 variables, 2,065-character fixed-width layout.
+- 2025 coverage: **47 states, DC, Guam, and Puerto Rico** (50 FIPS codes in the
+  public file). California and the U.S. Virgin Islands collected no data;
+  Mississippi and Nevada did not meet CDC's inclusion thresholds. The CDC
+  overview's "49 states" text is inconsistent with the public file's 50 FIPS
+  codes; the 47-state count is verified directly from `_STATE`.
+- All values in the CSVs are numeric CDC codes (no label decoding). The
+  downloaded codebook is the authoritative code reference.
+
+## Outputs
+
+| File | Size | Contents |
+|---|---:|---|
+| `data/processed/brfss_2025_llcp_full.csv` | 353,647,480 bytes (337 MiB) | All 283 variables, 356,158 rows |
+| `data/processed/brfss_2025_heart_subset.csv` | 48,762,461 bytes (46.5 MiB) | 26 analysis-ready columns, 356,158 rows |
+| `data/processed/conversion_manifest.json` | — | Row/column counts, source hash, value counts |
+| `data/raw/manifest.json` | — | URLs, sizes, SHA-256, retrieval timestamp for every download |
+
+The heart subset contains `_MICHD` (ever had MI or CHD) as the primary target:
+
+| `_MICHD` | Records |
+|---|---:|
+| 1 = Yes (MI or CHD) | 31,687 (9.00% unweighted; 6.75% weighted) |
+| 2 = No | 320,458 |
+| missing | 4,013 |
+
+See [`docs/brfss_2025_heart_subset.md`](docs/brfss_2025_heart_subset.md) for
+the full data dictionary, CDC coding, sentinel-value handling, and a **leakage
+warning** (`CVDINFR4`/`CVDCRHD4` are the inputs used to build `_MICHD`).
+
+## Reproduce
+
+Requires `curl`, `unzip`, and an interpreter with pandas. On this machine the
+system Python has no pandas, so the Anaconda interpreter is used.
+
+```bash
+cd /home/mayo/Documents/projects/heart_disease_factors_computational_science
+
+# 1. Download + verify archives, extract, write data/raw/manifest.json
+bash scripts/download_brfss_2025.sh
+
+# 2. Stream XPT -> full CSV + heart subset CSV (single pass)
+/home/mayo/anaconda3/bin/python -I scripts/convert_brfss_2025.py \
+  --xpt data/raw/llcp2025_xpt/extracted/LLCP2025.XPT \
+  --full-out data/processed/brfss_2025_llcp_full.csv \
+  --subset-out data/processed/brfss_2025_heart_subset.csv
+
+# 3. Verify row/column counts, headers, value domains, weights
+/home/mayo/anaconda3/bin/python -I scripts/verify_brfss_2025.py \
+  --full data/processed/brfss_2025_llcp_full.csv \
+  --subset data/processed/brfss_2025_heart_subset.csv \
+  --manifest data/processed/conversion_manifest.json
+```
+
+`-I` is used deliberately: downloaded files are untrusted, and this keeps the
+interpreter from importing code from the data directories. Scripts live in
+`scripts/`; each download lives in its own directory under `data/raw/`.
+
+## Verification performed
+
+All checks passed on 2026-11-22:
+
+- ZIP CRC checks pass; SHA-256 hashes recorded for all 7 downloads.
+- XPT header read: **283 variables**, reconciling the CDC page's "284 variables"
+  text (the actual file and variable layout both have 283).
+- Full CSV: 356,158 rows, 283 columns, header order matches the XPT.
+- Subset CSV: 356,158 rows, 26 columns in documented order.
+- `_MICHD` ∈ {1, 2, missing}; `CVDINFR4`/`CVDCRHD4`/`CVDSTRK3` ∈ {1, 2, 7, 9, missing}.
+- `_LLCPWT` positive for all 356,158 records.
+- `_BMI5` range 1202–9843 (BMI 12.02–98.43, two implied decimals).
+
+## Notes for analysis
+
+- **Weights:** `_LLCPWT` is the final raking weight. Use it for representative
+  prevalence estimates and `_STSTR` for stratified design-based variance. In the
+  2025 public file `_PSU` equals `SEQNO` (one respondent per PSU), so naive PSU
+  clustering is not appropriate; the modeling notebook uses stratified Taylor
+  linearization instead.
+- **Sentinel codes:** 7/9 (don't know/refused), 77/99 (don't know/refused for
+  two-digit items), 88 = "none" for `PHYSHLTH`/`MENTHLTH`, `_AGEG5YR` = 14 for
+  missing age. Recode these before modeling; see the data dictionary.
+- **Inverted coding:** `_RFHYPE6` and `_RFCHOL3` use 1 = No, 2 = Yes, unlike
+  `CVDINFR4`/`DIABETE4` (1 = Yes).
+- **Derived variables:** `_BMI5` is BMI × 100; `_RFHYPE6`, `_RFCHOL3`,
+  `_SMOKER3`, and `_TOTINDA` are calculated from raw items that are also present
+  in the full file. Choose one representation per model.
+- **Split questionnaires:** the 2025 field period used up to three questionnaire
+  versions for optional modules and state-added questions. Core items, including
+  the CVD questions in Core Section 7, are unaffected.
+
+## Modeling notebook
+
+`heart_disease_brfss_2025.ipynb` (Google Colab) documents and runs the empirical
+model and ML benchmark end to end. Every code cell is preceded by a markdown
+cell with its purpose, inputs/outputs, method, formulas, and caveats. Formulas
+use Colab-compatible LaTeX (`$...$` inline, `$$...$$` display); literal currency
+amounts are wrapped in backticks so they are not parsed as math.
+
+- **Empirical model:** nested survey-weighted logistic regressions on 222,679
+  complete cases, with stratified Taylor-linearization standard errors by
+  `_STSTR`. Model 1 is demographics/SES; Model 2 adds behavioral factors; Model 3
+  adds clinical diagnoses. Key results: women OR ≈ 0.53; obesity (Model 2) OR
+  ≈ 1.41; current smoking (Model 2) OR ≈ 1.76; diabetes OR ≈ 1.55;
+  hypertension OR ≈ 1.87; high cholesterol OR ≈ 1.72. The attenuation of
+  obesity/inactivity in Model 3 is interpreted as over-adjustment for clinical
+  mediators.
+- **ML benchmark:** 80/20 stratified split on 352,145 target-known records;
+  logistic regression and histogram gradient boosting with imputation,
+  missingness indicators, and one-hot encoding. Five-fold CV AUC **0.835**
+  (logistic) and **0.837** (boosting); test AUC **0.833** and **0.837**; PR-AUC
+  **0.331** and **0.335**; Brier **0.070** and **0.069**; test calibration slopes
+  **0.991** and **0.998**. State-grouped CV for boosting is **0.837 ± 0.006**,
+  essentially unchanged from the random split.
+- **Artifacts:** the notebook exports the OR table, AME table, Table 1,
+  diagnostics, sensitivity results, ML metrics, and permutation importance to
+  `/content/brfss_2025_*.csv` and `.json` inside the Colab runtime.
+- **Local copy:** `heart_disease_brfss_2025.ipynb` is exported from the live
+  Colab notebook with `scripts/export_colab_notebook.py`. The live tab can be
+  saved with **File → Save a copy in Drive** and named
+  `heart_disease_brfss_2025.ipynb`.
+
+## Interactive simulator
+
+`app/` contains **Heart Risk Explorer**, a local web app for simulating the
+model with plain-language inputs:
+
+```bash
+bash app/run.sh
+# open http://127.0.0.1:5000
+```
+
+- React 19 + Vite + TypeScript frontend, custom responsive design with Framer
+  Motion animations.
+- Flask API with scikit-learn pipelines; SQLite stores every simulation in
+  `app/data/simulations.db`.
+- **Load a test-set person** pulls a random complete record from the 44,519-person
+  held-out split. The survey answer stays hidden until **Reveal answer**.
+- Two models: interpretable logistic and gradient boosting, with per-input
+  counterfactual drivers vs a low-risk reference.
+- History and model-card views; full details in
+  [`app/README.md`](app/README.md).
+
+## Project layout
+
+```
+├── data/
+│   ├── raw/
+│   │   ├── llcp2025_xpt/        # zip + extracted/LLCP2025.XPT
+│   │   ├── codebook25/          # zip + extracted HTML codebook
+│   │   ├── docs/                # questionnaire, overview, calculated vars, DQR, layout
+│   │   └── manifest.json
+│   └── processed/
+│       ├── brfss_2025_llcp_full.csv
+│       ├── brfss_2025_heart_subset.csv
+│       └── conversion_manifest.json
+├── docs/
+│   └── brfss_2025_heart_subset.md
+├── scripts/
+│   ├── download_brfss_2025.sh
+│   ├── convert_brfss_2025.py
+│   ├── verify_brfss_2025.py
+│   └── export_colab_notebook.py
+├── app/                             # Heart Risk Explorer (React + Flask)
+│   ├── backend/                     # API, schema, prediction utilities
+│   ├── frontend/                    # Vite/React UI + Playwright smoke test
+│   ├── model/                       # joblib models, test set, metadata
+│   ├── data/simulations.db          # SQLite history (created at runtime)
+│   ├── scripts/train_ui_model.py
+│   ├── run.sh
+│   └── README.md
+├── heart_disease_brfss_2025.ipynb   # exported Colab notebook
+└── README.md
+```
+
+## Implementation notes
+
+- The CDC archive stores the data file as `LLCP2025.XPT ` with a trailing space;
+  the downloader trims trailing whitespace from extracted names.
+- The file named `2025-calculated-variables-version4-508.pdf` on the CDC site is
+  internally labeled "Version #5 – Revised: June 26, 2026"; the filename is
+  stale, the content is current.
+- The converter uses `pandas.read_sas(format="xport", encoding="latin1",
+  chunksize=50000)`, writing both CSVs in one streaming pass through
+  `.csv.tmp` files that are renamed only after the row-count check passes.

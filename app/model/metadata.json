@@ -1,0 +1,116 @@
+{
+  "dataset": "CDC BRFSS 2025 LLCP",
+  "source_file": "data/processed/brfss_2025_heart_subset.csv",
+  "created_utc": "2026-11-22T10:40:05.995120+00:00",
+  "seed": 42,
+  "target": "_MICHD (ever told had MI or CHD)",
+  "total_records": 356158,
+  "target_known": 352145,
+  "training_rows": 281716,
+  "test_rows": 70429,
+  "ui_test_rows": 44519,
+  "prevalence_unweighted": 0.08998281957716282,
+  "feature_columns": [
+    "female",
+    "age_num",
+    "bmi",
+    "educ_num",
+    "income_num",
+    "genhlth_num",
+    "phys_days",
+    "ment_days",
+    "any_phys_bad",
+    "any_ment_bad",
+    "inactive",
+    "hypertension",
+    "high_chol",
+    "race",
+    "marital",
+    "bmi_cat",
+    "diabetes",
+    "smoking"
+  ],
+  "numeric": [
+    "female",
+    "age_num",
+    "bmi",
+    "educ_num",
+    "income_num",
+    "genhlth_num",
+    "phys_days",
+    "ment_days",
+    "any_phys_bad",
+    "any_ment_bad",
+    "inactive",
+    "hypertension",
+    "high_chol"
+  ],
+  "categorical": [
+    "race",
+    "marital",
+    "bmi_cat",
+    "diabetes",
+    "smoking"
+  ],
+  "ui_fields": [
+    "age_group",
+    "female",
+    "bmi",
+    "smoking",
+    "diabetes",
+    "hypertension",
+    "high_chol",
+    "inactive",
+    "genhlth",
+    "phys_days",
+    "ment_days",
+    "income",
+    "education",
+    "race",
+    "marital"
+  ],
+  "test_metrics": {
+    "logistic": {
+      "auc": 0.8327761600215077,
+      "pr_auc": 0.3305852882846146,
+      "brier": 0.06958661940267945,
+      "calibration_slope": 0.9908595956666331,
+      "calibration_intercept": -0.01202849019367372,
+      "n": 70429,
+      "positives": 6337
+    },
+    "hgb": {
+      "auc": 0.8365715759747329,
+      "pr_auc": 0.33507604470515884,
+      "brier": 0.06923805169779577,
+      "calibration_slope": 0.9979492585373468,
+      "calibration_intercept": -0.0025337805579103137,
+      "n": 70429,
+      "positives": 6337
+    }
+  },
+  "complete_case_test_metrics": {
+    "logistic": {
+      "auc": 0.8312976153252316,
+      "pr_auc": 0.3433883988947656,
+      "brier": 0.07346466942261165,
+      "calibration_slope": 1.0043221208773057,
+      "calibration_intercept": 0.019557848419347653,
+      "n": 44519,
+      "positives": 4281
+    },
+    "hgb": {
+      "auc": 0.8342742195267288,
+      "pr_auc": 0.3476078478544408,
+      "brier": 0.073121757473614,
+      "calibration_slope": 1.0051171795315577,
+      "calibration_intercept": 0.013761431747813415,
+      "n": 44519,
+      "positives": 4281
+    }
+  },
+  "model_notes": {
+    "logistic": "Interpretable L2 logistic regression; exact one-at-a-time counterfactual drivers.",
+    "hgb": "Histogram gradient boosting; primary discrimination benchmark."
+  }
+}

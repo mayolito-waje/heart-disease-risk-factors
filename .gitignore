@@ -1,0 +1,25 @@
+# Raw and processed data (large, regenerable from CDC; see README)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Frontend
+app/frontend/node_modules/
+app/frontend/dist/
+
+# Runtime databases and local state
+app/data/*.db
+app/data/*.db-journal
+*.sqlite
+*.sqlite3
+
+# Environment / editor
+.env
+.DS_Store
+*.log
