@@ -83,7 +83,7 @@ export default function App() {
           <HeartPulse size={40} strokeWidth={1.5} />
         </div>
         <h1>Loading the Heart Risk Explorer</h1>
-        <p>Connecting to the local model and SQLite history…</p>
+        <p>Connecting to the model API and loading history…</p>
         <LoaderCircle className="spin" size={20} />
       </div>
     );
@@ -123,7 +123,7 @@ export default function App() {
         </nav>
         <div className="topbar-meta">
           <span className="live-dot" />
-          Local · SQLite
+          Model ready
         </div>
       </header>
 
@@ -269,7 +269,7 @@ export default function App() {
           not medical advice.
         </p>
         <span className="footer-tag">
-          <Info size={13} /> Local data · SQLite history
+          <Info size={13} /> CDC BRFSS 2025
         </span>
       </footer>
 

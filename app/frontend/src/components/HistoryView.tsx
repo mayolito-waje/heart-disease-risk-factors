@@ -63,10 +63,10 @@ export function HistoryView() {
     >
       <div className="view-head">
         <div>
-          <p className="eyebrow">Saved locally in SQLite</p>
+          <p className="eyebrow">Recent activity</p>
           <h2>Simulation history</h2>
           <p className="panel-sub">
-            Every estimate is stored with its inputs, model, and probability.
+            Review each estimate with its inputs, model, and probability.
             Test-set answers stay hidden until revealed.
           </p>
         </div>

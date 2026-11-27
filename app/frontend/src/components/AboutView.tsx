@@ -188,8 +188,7 @@ export function AboutView({ meta, schema }: Props) {
         <p>
           Full methods, formulas, diagnostics, and sensitivity analyses are in
           <code> heart_disease_brfss_2025.ipynb</code>; the data dictionary is
-          in <code>docs/brfss_2025_heart_subset.md</code>. The simulator stores
-          runs in a local SQLite database at <code>app/data/simulations.db</code>.
+          in <code>docs/brfss_2025_heart_subset.md</code>.
         </p>
       </div>
     </motion.section>
