@@ -1,0 +1,26 @@
+# Render Blueprint for Heart Risk Explorer.
+# Create it once via Render Dashboard -> New -> Blueprint -> select this repo.
+services:
+  - type: web
+    name: heart-risk-explorer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    # The deploy script (scripts/deploy_render.sh) triggers deploys explicitly.
+    # Set to "commit" if you prefer every push to deploy automatically.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: WEB_THREADS
+        value: "8"
+      # Persisted simulation history requires a paid instance type with a disk.
+      # Uncomment the env var and disk block below, then redeploy:
+      # - key: SIMULATIONS_DB_PATH
+      #   value: /var/data/simulations.db
+    # disk:
+    #   name: simulations
+    #   mountPath: /var/data
+    #   sizeGB: 1

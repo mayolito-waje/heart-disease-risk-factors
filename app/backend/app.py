@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,7 +14,9 @@ import model_utils as mu
 from schema import DEFAULTS, FIELDS, GROUPS, REFERENCE
 
 APP = Path(__file__).resolve().parents[1]
-DB_PATH = APP / "data" / "simulations.db"
+DB_PATH = Path(
+    os.environ.get("SIMULATIONS_DB_PATH", APP / "data" / "simulations.db")
+).expanduser()
 DIST = APP / "frontend" / "dist"
 
 app = Flask(__name__, static_folder=str(DIST), static_url_path="")

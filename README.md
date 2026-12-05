@@ -173,6 +173,21 @@ bash app/run.sh
 - History and model-card views; full details in
   [`app/README.md`](app/README.md).
 
+## Deploying to Render
+
+The repository includes a multi-stage [`Dockerfile`](Dockerfile), a
+[`render.yaml`](render.yaml) Blueprint, and `scripts/deploy_render.sh`:
+
+```bash
+bash scripts/deploy_render.sh --push
+```
+
+Render builds the React frontend and serves it from Flask via gunicorn; the
+committed model artifacts mean no BRFSS data is needed at deploy time. See
+[`docs/render-deploy.md`](docs/render-deploy.md) for the one-time Blueprint
+setup and deploy-hook configuration. Free instances sleep when idle and have
+ephemeral storage, so simulation history resets on redeploy.
+
 ## Screenshots
 
 | Simulator | Result and drivers |
@@ -195,12 +210,14 @@ bash app/run.sh
 │       ├── brfss_2025_heart_subset.csv
 │       └── conversion_manifest.json
 ├── docs/
-│   └── brfss_2025_heart_subset.md
+│   ├── brfss_2025_heart_subset.md
+│   └── render-deploy.md             # Render setup + deploy instructions
 ├── scripts/
 │   ├── download_brfss_2025.sh
 │   ├── convert_brfss_2025.py
 │   ├── verify_brfss_2025.py
-│   └── export_colab_notebook.py
+│   ├── export_colab_notebook.py
+│   └── deploy_render.sh             # build + deploy helper
 ├── app/                             # Heart Risk Explorer (React + Flask)
 │   ├── backend/                     # API, schema, prediction utilities
 │   ├── frontend/                    # Vite/React UI + Playwright smoke test
@@ -211,6 +228,8 @@ bash app/run.sh
 │   └── README.md
 ├── heart_disease_brfss_2025.ipynb   # exported notebook
 ├── requirements.txt                 # data pipeline + notebook + app backend
+├── Dockerfile                       # production image (frontend + gunicorn)
+├── render.yaml                      # Render Blueprint
 └── README.md
 ```
 

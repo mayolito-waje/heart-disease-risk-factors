@@ -1,0 +1,19 @@
+# Keep the build context small: Render uploads this to its builders.
+.git
+.gitignore
+.github
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.ipynb_checkpoints
+app/frontend/node_modules
+app/frontend/dist
+app/data
+docs
+screenshots
+data/raw
+data/processed
+*.ipynb
+*.log
+.env
